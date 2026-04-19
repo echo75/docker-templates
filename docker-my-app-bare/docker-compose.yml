@@ -1,0 +1,50 @@
+version: '3.9'
+
+services:
+  backend:
+    build: ./backend
+    container_name: express-backend-2
+    environment:
+      MONGODB_URI: mongodb://root:password@mongo:27017/myapp?authSource=admin
+      NODE_ENV: development
+    volumes:
+      - ./backend/src:/app/src
+    ports:
+      - "4001:5000"
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    container_name: vue-frontend-2
+    volumes:
+      - ./frontend/src:/app/src
+    ports:
+      - "5174:5173"
+    environment:
+      VITE_API_URL: http://localhost:4001
+    networks:
+      - app-network
+
+  mongo:
+    image: mongo:7.0
+    container_name: mongodb-2
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: myapp
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app-network
+
+volumes:
+  mongo_data:
+
+networks:
+  app-network:
+    driver: bridge
